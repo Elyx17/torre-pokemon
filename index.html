@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torre Pokémon - Duelo</title>
+    <style>
+        :root {
+            --bg-color: #0a1128;
+            --card-bg: #101f42;
+            --accent-color: #ffcb05;
+            --accent-border: #3b4cca;
+            --text-color: #ffffff;
+            --panel-bg: #0d1730;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle, #0f2042 0%, #050b18 100%);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Botón de Reset Global */
+        .global-reset {
+            background-color: transparent;
+            border: 2px solid #ffcb05;
+            color: #ffcb05;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+        }
+        .global-reset:hover {
+            background-color: rgba(255, 203, 5, 0.1);
+            box-shadow: 0 0 10px rgba(255, 203, 5, 0.3);
+        }
+
+        /* Estructura Principal */
+        .tablero {
+            display: flex;
+            gap: 30px;
+            width: 100%;
+            max-width: 950px;
+            justify-content: center;
+        }
+
+        .columna-torre {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 340px;
+        }
+
+        .torre-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Tarjeta Principal */
+        .card-principal {
+            background-color: var(--card-bg);
+            border: 2px solid #ffcb05;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(255, 203, 5, 0.2);
+            height: 230px;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        .sprite-container {
+            width: 130px;
+            height: 130px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .pokemon-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        .placeholder {
+            color: #2a437e;
+            font-size: 64px;
+            font-weight: bold;
+        }
+
+        .pokemon-info {
+            margin-top: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+            height: 22px;
+        }
+
+        /* Historial Ampliado para 6 Pokémon de forma directa */
+        .historial-container {
+            background-color: var(--panel-bg);
+            border: 1px solid #1a2f5c;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: 380px; /* Modificado para dar espacio vertical a 6 filas */
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .historial-titulo {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #5c7bb8;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        .historial-item {
+            background-color: #122247;
+            border-radius: 6px;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #1c346b;
+            height: 48px; /* Altura fija para asegurar que entren exactamente 6 */
+            box-sizing: border-box;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .historial-item img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+        }
+
+        .historial-item .info {
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        /* Controles Inferiores */
+        .btn-reiniciar-torre {
+            background-color: transparent;
+            border: 1px solid #5c7bb8;
+            color: #a3beff;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .btn-reiniciar-torre:hover {
+            background-color: rgba(92, 123, 184, 0.1);
+            color: white;
+        }
+
+        .search-box {
+            background-color: #091026;
+            border: 1px solid #1a2f5c;
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #1c346b;
+            background-color: #0b142e;
+            color: white;
+            font-size: 13px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #ffcb05;
+        }
+
+        .btn-confirmar {
+            padding: 8px 16px;
+            background-color: transparent;
+            color: #ffcb05;
+            border: 1px solid #ffcb05;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .btn-confirmar:hover {
+            background-color: #ffcb05;
+            color: #0a1128;
+        }
+
+        /* Scrollbar Personalizado por si añaden un 7mo */
+        .historial-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .historial-container::-webkit-scrollbar-thumb {
+            background-color: #1c346b;
+            border-radius: 4px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="global-reset" onclick="resetGlobal()">⟲ Global Reset</button>
+
+    <datalist id="pokemon-list"></datalist>
+
+    <div class="tablero">
+        
+        <div class="columna-torre">
+            <div class="torre-header">⚡ Torre 1</div>
+            
+            <div class="card-principal" id="card-t1">
+                <div class="sprite-container">
+                    <div class="placeholder" id="placeholder-t1">?</div>
+                    <img src="" alt="Pokemon" class="pokemon-img" id="img-t1">
+                </div>
+                <div class="pokemon-info" id="info-t1"></div>
+            </div>
+
+            <div class="historial-container">
+                <div class="historial-titulo">Historial Torre 1</div>
+                <div id="lista-historial-t1" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+
+            <button class="btn-reiniciar-torre" onclick="limpiarTorre(1)">Reiniciar Torre 1</button>
+
+            <div class="search-box">
+                <input type="text" placeholder="Buscar Pokémon..." id="input-t1" list="pokemon-list" onkeypress="handleKeyPress(event, 1)">
+                <button class="btn-confirmar" onclick="buscarPokemon(1)">Confirmar</button>
+            </div>
+        </div>
+
+        <div class="columna-torre">
+            <div class="torre-header">🔥 Torre 2</div>
+            
+            <div class="card-principal" id="card-t2">
+                <div class="sprite-container">
+                    <div class="placeholder" id="placeholder-t2">?</div>
+                    <img src="" alt="Pokemon" class="pokemon-img" id="img-t2">
+                </div>
+                <div class="pokemon-info" id="info-t2"></div>
+            </div>
+
+            <div class="historial-container">
+                <div class="historial-titulo">Historial Torre 2</div>
+                <div id="lista-historial-t2" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+
+            <button class="btn-reiniciar-torre" onclick="limpiarTorre(2)">Reiniciar Torre 2</button>
+
+            <div class="search-box">
+                <input type="text" placeholder="Buscar Pokémon..." id="input-t2" list="pokemon-list" onkeypress="handleKeyPress(event, 2)">
+                <button class="btn-confirmar" onclick="buscarPokemon(2)">Confirmar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            const datalist = document.getElementById('pokemon-list');
+            try {
+                const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=1025');
+                const data = await response.json();
+                data.results.forEach(pokemon => {
+                    const option = document.createElement('option');
+                    option.value = pokemon.name;
+                    datalist.appendChild(option);
+                });
+            } catch (error) {
+                console.error("Error cargando autocompletado:", error);
+            }
+        });
+
+        async function buscarPokemon(torreNum) {
+            const query = document.getElementById(`input-t${torreNum}`).value.toLowerCase().trim();
+            const imgElement = document.getElementById(`img-t${torreNum}`);
+            const placeholder = document.getElementById(`placeholder-t${torreNum}`);
+            const infoElement = document.getElementById(`info-t${torreNum}`);
+
+            if (!query) return;
+
+            try {
+                const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${query}`);
+                if (!response.ok) throw new Error("No encontrado");
+                
+                const data = await response.json();
+                const spriteUrl = data.sprites.other['official-artwork'].front_default; 
+
+                if (spriteUrl) {
+                    imgElement.src = spriteUrl;
+                    imgElement.style.display = "block";
+                    placeholder.style.display = "none";
+                    infoElement.innerText = `${data.name}`;
+
+                    agregarAlHistorial(torreNum, data.name, data.id, spriteUrl);
+                    document.getElementById(`input-t${torreNum}`).value = "";
+                }
+            } catch (error) {
+                alert("Pokémon no encontrado. Intenta de nuevo.");
+            }
+        }
+
+        function agregarAlHistorial(torreNum, name, id, imgUrl) {
+            const contenedor = document.getElementById(`lista-historial-t${torreNum}`);
+            
+            const item = document.createElement('div');
+            item.className = 'historial-item';
+            item.innerHTML = `
+                <img src="${imgUrl}" alt="${name}">
+                <div class="info">#${id} - ${name}</div>
+            `;
+            
+            contenedor.insertBefore(item, contenedor.firstChild);
+        }
+
+        function handleKeyPress(event, torreNum) {
+            if (event.key === 'Enter') {
+                buscarPokemon(torreNum);
+            }
+        }
+
+        function limpiarTorre(torreNum) {
+            document.getElementById(`input-t${torreNum}`).value = "";
+            document.getElementById(`img-t${torreNum}`).src = "";
+            document.getElementById(`img-t${torreNum}`).style.display = "none";
+            document.getElementById(`placeholder-t${torreNum}`).style.display = "block";
+            document.getElementById(`info-t${torreNum}`).innerText = "";
+            document.getElementById(`lista-historial-t${torreNum}`).innerHTML = "";
+        }
+
+        function resetGlobal() {
+            limpiarTorre(1);
+            limpiarTorre(2);
+        }
+    </script>
+</body>
+</html>
